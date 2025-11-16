@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Market Match</title>
+
+    <style>
+        html, body {
+          margin: 0;
+          padding: 0;
+          height: 100%;
+          width: 100%;
+          overflow: hidden;
+          font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+          background: #f5f7fb;
+        }
+
+        .app {
+          height: 100%;
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          background: linear-gradient(180deg, #f9fbff, #edf5ff);
+        }
+
+        /* Header */
+        .header {
+          padding: 14px 18px 8px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+        .header-title {
+          font-size: 18px;
+          font-weight: 700;
+          color: #0b875b;
+        }
+        .header-subtitle {
+          font-size: 12px;
+          color: #8b96a5;
+        }
+        .header-icon {
+          width: 32px;
+          height: 32px;
+          border-radius: 999px;
+          background: #e1f8ee;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 18px;
+        }
+
+        /* Screen area */
+        .content {
+          flex: 1;
+          padding: 4px 16px 8px;
+          overflow-y: auto;
+          box-sizing: border-box;
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        /* Cards */
+        .card {
+          background: #ffffff;
+          border-radius: 18px;
+          padding: 16px;
+          margin-bottom: 14px;
+          box-shadow: 0 8px 22px rgba(15, 52, 67, 0.08);
+        }
+
+        .card-title {
+          font-size: 14px;
+          font-weight: 700;
+          margin-bottom: 4px;
+        }
+        .muted {
+          font-size: 12px;
+          color: #8b96a5;
+        }
+
+        /* Deal items */
+        .deal-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-top: 10px;
+        }
+        .deal-left {
+          display: flex;
+          gap: 10px;
+          align-items: center;
+        }
+        .logo {
+          width: 40px;
+          height: 40px;
+          border-radius: 14px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #ffffff;
+          font-weight: 800;
+          font-size: 18px;
+        }
+        .logo-bb { background: #0046be; }
+        .logo-am { background: #ff9900; }
+        .logo-wa { background: #0071ce; }
+
+        .deal-name {
+          font-size: 14px;
+          font-weight: 600;
+        }
+        .deal-price {
+          font-size: 17px;
+          font-weight: 800;
+        }
+
+        /* Buttons */
+        .btn {
+          border: none;
+          border-radius: 999px;
+          padding: 10px 14px;
+          font-size: 13px;
+          cursor: pointer;
+          font-weight: 600;
+        }
+        .btn-primary {
+          width: 100%;
+          background: linear-gradient(135deg, #00b57a, #009361);
+          color: #fff;
+          box-shadow: 0 6px 18px rgba(0, 150, 100, 0.4);
+          margin-top: 10px;
+        }
+        .btn-outline {
+          background: #ffffff;
+          border: 1px solid #d7e2ee;
+          color: #0b875b;
+        }
+        .btn-link {
+          background: transparent;
+          border: none;
+          color: #0b875b;
+          text-decoration: underline;
+          padding: 0;
+        }
+
+        /* Inputs */
+        input[type="text"], input[type="email"] {
+          width: 100%;
+          padding: 12px 14px;
+          border-radius: 12px;
+          border: 1px solid #d7dde7;
+          margin-top: 6px;
+          font-size: 14px;
+          box-sizing: border-box;
+          background: #fdfdff;
+        }
+        input[type="range"] {
+          width: 100%;
+          margin-top: 8px;
+        }
+
+        /* Chips */
+        .chip-row {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-top: 8px;
+        }
+        .chip {
+          padding: 6px 12px;
+          border-radius: 999px;
+          background: #edf1f7;
+          font-size: 12px;
+          cursor: pointer;
+        }
+
+        /* Map */
+        .map-box {
+          height: 220px;
+          border-radius: 18px;
+          background: linear-gradient(145deg, #dceedf, #bce3d4);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 16px;
+          color: #1b3b32;
+          font-weight: 600;
+          margin-bottom: 10px;
+        }
+
+        .store-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-top: 8px;
+        }
+        .store-left {
+          display: flex;
+          gap: 8px;
+          align-items: center;
+        }
+        .store-meta {
+          font-size: 11px;
+          color: #8b96a5;
+        }
+
+        /* Toggles */
+        .toggle {
+          width: 42px;
+          height: 24px;
+          border-radius: 999px;
+          background: #d7e7df;
+          position: relative;
+          cursor: pointer;
+        }
+        .toggle-knob {
+          width: 18px;
+          height: 18px;
+          border-radius: 999px;
+          background: #ffffff;
+          position: absolute;
+          top: 3px;
+          left: 4px;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+          transition: left 0.18s;
+        }
+        .toggle.on {
+          background: linear-gradient(90deg, #00b57a, #009361);
+        }
+        .toggle.on .toggle-knob {
+          left: 20px;
+        }
+
+        /* Bottom nav – simple flat bar */
+        .bottom-nav {
+          height: 64px;
+          background: #ffffff;
+          border-top: 1px solid #d7e2ee;
+          display: flex;
+        }
+        .nav-item {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          font-size: 11px;
+          color: #8b96a5;
+          cursor: pointer;
+        }
+        .nav-item-icon {
+          font-size: 18px;
+          margin-bottom: 2px;
+        }
+        .nav-item.active {
+          color: #0b875b;
+          font-weight: 700;
+        }
+
+        /* Simple popup */
+        .overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(0,0,0,0.35);
+          display: none;
+          align-items: center;
+          justify-content: center;
+          z-index: 20;
+        }
+        .popup {
+          width: 80%;
+          max-width: 320px;
+          background: #ffffff;
+          border-radius: 18px;
+          padding: 16px;
+          box-shadow: 0 18px 40px rgba(0,0,0,0.3);
+        }
+        .popup-title {
+          font-size: 15px;
+          font-weight: 700;
+          margin-bottom: 6px;
+        }
+        .popup-body {
+          font-size: 13px;
+          color: #505b68;
+          margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <!-- HEADER -->
+    <div class="header">
+        <div>
+            <div id="headerTitle" class="header-title">Deals</div>
+            <div id="headerSubtitle" class="header-subtitle">Best prices near you</div>
+        </div>
+        <div id="headerIcon" class="header-icon">🏠</div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="content">
+        <!-- HOME -->
+        <div id="screen-home" class="screen active">
+            <div class="card">
+                <div class="card-title">Top Deals Near You</div>
+                <div class="muted">Based on stores in your area</div>
+
+                <div class="deal-row">
+                    <div class="deal-left">
+                        <div class="logo logo-bb">B</div>
+                        <div>
+                            <div class="deal-name">BestBuy • Noise Cancelling Headphones</div>
+                            <div class="muted">Save up to $80</div>
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="deal-price">$249.99</div>
+                        <button class="btn btn-link" onclick="openCompare('Noise Cancelling Headphones')">Compare</button>
+                    </div>
+                </div>
+
+                <div class="deal-row">
+                    <div class="deal-left">
+                        <div class="logo logo-am">A</div>
+                        <div>
+                            <div class="deal-name">Amazon • Coffee Maker</div>
+                            <div class="muted">Prime Delivery • 4.8 ★</div>
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="deal-price">$89.99</div>
+                        <button class="btn btn-link" onclick="openCompare('Coffee Maker')">Compare</button>
+                    </div>
+                </div>
+
+                <div class="deal-row">
+                    <div class="deal-left">
+                        <div class="logo logo-wa">W</div>
+                        <div>
+                            <div class="deal-name">Walmart • Running Shoes</div>
+                            <div class="muted">In-store pickup • 4.5 ★</div>
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="deal-price">$59.99</div>
+                        <button class="btn btn-link" onclick="openCompare('Running Shoes')">Compare</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEARCH -->
+        <div id="screen-search" class="screen">
+            <div class="card">
+                <div class="card-title">Search Products</div>
+                <div class="muted">Find the best price across stores</div>
+
+                <div style="margin-top:10px;">
+                    <div class="muted">Search radius</div>
+                    <input id="radiusSlider" type="range" min="1" max="25" value="5" oninput="updateRadiusLabel()" />
+                    <div class="muted" id="radiusLabel">5 miles</div>
+                </div>
+
+                <input id="searchInput" type="text" placeholder="e.g. Wireless headphones" />
+
+                <div class="chip-row">
+                    <div class="chip" onclick="quickSearch('TV 55 inch')">TVs</div>
+                    <div class="chip" onclick="quickSearch('Gaming Laptop')">Laptops</div>
+                    <div class="chip" onclick="quickSearch('Air Fryer')">Kitchen</div>
+                </div>
+
+                <button class="btn btn-primary" onclick="performSearch()">Search</button>
+            </div>
+
+            <div class="card" id="searchResults" style="display:none;">
+                <div class="card-title" id="searchResultsTitle">Results</div>
+                <div class="muted" id="searchResultsBody"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Recent Searches</div>
+                <div class="muted">Tap a search to view again</div>
+                <div id="recentList" style="margin-top:8px;"></div>
+            </div>
+        </div>
+
+        <!-- MAP -->
+        <div id="screen-map" class="screen">
+            <div class="card">
+                <div class="card-title">Nearby Stores</div>
+                <div class="muted">Map view (mock only)</div>
+                <div class="map-box">Map Placeholder</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Store List</div>
+
+                <div class="store-row">
+                    <div class="store-left">
+                        <div class="logo logo-bb" style="width:32px;height:32px;font-size:14px;">B</div>
+                        <div>
+                            <div class="deal-name">BestBuy</div>
+                            <div class="store-meta">1.2 miles • 4.6 ★</div>
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="deal-price" style="font-size:15px;">$249.99</div>
+                        <button class="btn btn-link" onclick="openCompare('BestBuy deal')">Compare</button>
+                    </div>
+                </div>
+
+                <div class="store-row">
+                    <div class="store-left">
+                        <div class="logo logo-wa" style="width:32px;height:32px;font-size:14px;">W</div>
+                        <div>
+                            <div class="deal-name">Walmart</div>
+                            <div class="store-meta">2.0 miles • 4.4 ★</div>
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="deal-price" style="font-size:15px;">$59.99</div>
+                        <button class="btn btn-link" onclick="openCompare('Walmart deal')">Compare</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROFILE -->
+        <div id="screen-profile" class="screen">
+            <div class="card">
+                <div class="card-title">Personal Info</div>
+                <input id="nameInput" type="text" placeholder="Name" />
+                <input id="emailInput" type="email" placeholder="Email" />
+            </div>
+
+            <div class="card">
+                <div class="card-title">Location Settings</div>
+                <input id="locInput" type="text" placeholder="City, State" />
+            </div>
+
+            <div class="card">
+                <div class="card-title">Preferences</div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                    <div>
+                        <div style="font-size:13px;font-weight:600;">Two-Factor Authentication</div>
+                        <div class="muted">Extra security when signing in</div>
+                    </div>
+                    <div id="toggle2FA" class="toggle" onclick="toggleSwitch(this)">
+                        <div class="toggle-knob"></div>
+                    </div>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                    <div>
+                        <div style="font-size:13px;font-weight:600;">Push Notifications</div>
+                        <div class="muted">Get price alerts & updates</div>
+                    </div>
+                    <div id="togglePush" class="toggle" onclick="toggleSwitch(this)">
+                        <div class="toggle-knob"></div>
+                    </div>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <div>
+                        <div style="font-size:13px;font-weight:600;">Price Alerts</div>
+                        <div class="muted">Notify when saved items drop</div>
+                    </div>
+                    <div id="toggleAlerts" class="toggle" onclick="toggleSwitch(this)">
+                        <div class="toggle-knob"></div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <div class="bottom-nav">
+        <div class="nav-item active" data-target="home" onclick="switchScreen('home')">
+            <div class="nav-item-icon">🏠</div>
+            <div>Home</div>
+        </div>
+        <div class="nav-item" data-target="search" onclick="switchScreen('search')">
+            <div class="nav-item-icon">🔍</div>
+            <div>Search</div>
+        </div>
+        <div class="nav-item" data-target="map" onclick="switchScreen('map')">
+            <div class="nav-item-icon">🗺️</div>
+            <div>Map</div>
+        </div>
+        <div class="nav-item" data-target="profile" onclick="switchScreen('profile')">
+            <div class="nav-item-icon">👤</div>
+            <div>Profile</div>
+        </div>
+    </div>
+</div>
+
+<!-- SIMPLE POPUP OVERLAY -->
+<div id="overlay" class="overlay">
+    <div class="popup">
+        <div id="popupTitle" class="popup-title">Title</div>
+        <div id="popupBody" class="popup-body">Body</div>
+        <button class="btn btn-primary" onclick="closePopup()">OK</button>
+    </div>
+</div>
+
+<script>
+    // Navigation
+    function switchScreen(target) {
+      var screens = document.getElementsByClassName('screen');
+      for (var i = 0; i < screens.length; i++) {
+        screens[i].classList.remove('active');
+      }
+      document.getElementById('screen-' + target).classList.add('active');
+
+      var navs = document.getElementsByClassName('nav-item');
+      for (var j = 0; j < navs.length; j++) {
+        navs[j].classList.toggle('active', navs[j].getAttribute('data-target') === target);
+      }
+
+      var title = document.getElementById('headerTitle');
+      var subtitle = document.getElementById('headerSubtitle');
+      var icon = document.getElementById('headerIcon');
+
+      if (target === 'home') {
+        title.textContent = 'Deals';
+        subtitle.textContent = 'Best prices near you';
+        icon.textContent = '🏠';
+      } else if (target === 'search') {
+        title.textContent = 'Search';
+        subtitle.textContent = 'Find the best price';
+        icon.textContent = '🔍';
+      } else if (target === 'map') {
+        title.textContent = 'Map';
+        subtitle.textContent = 'Nearby stores';
+        icon.textContent = '🗺️';
+      } else if (target === 'profile') {
+        title.textContent = 'Profile';
+        subtitle.textContent = 'Account & alerts';
+        icon.textContent = '👤';
+      }
+    }
+
+    // Popup helpers
+    function showPopup(title, body) {
+      document.getElementById('popupTitle').textContent = title;
+      document.getElementById('popupBody').innerHTML = body;
+      document.getElementById('overlay').style.display = 'flex';
+    }
+
+    function closePopup() {
+      document.getElementById('overlay').style.display = 'none';
+    }
+
+    // Compare – real simple comparison text
+    function openCompare(product) {
+      var item = product || 'Item';
+
+      var comparisons = {
+        "Noise Cancelling Headphones":
+          "BestBuy — $249.99\nAmazon — $239.99\nWalmart — $259.99",
+
+        "Coffee Maker":
+          "BestBuy — $89.99\nAmazon — $84.99\nWalmart — $92.99",
+
+        "Running Shoes":
+          "BestBuy — $59.99\nAmazon — $54.99\nWalmart — $61.99",
+
+        "BestBuy deal":
+          "BestBuy — $249.99\nAmazon — $239.99\nWalmart — $259.99",
+
+        "Walmart deal":
+          "Walmart — $59.99\nAmazon — $54.99\nBestBuy — $64.99"
+      };
+
+      var comparisonText = comparisons[item] ||
+        "BestBuy — $249.99\nAmazon — $239.99\nWalmart — $259.99";
+
+      comparisonText = comparisonText.replace(/\n/g, "<br>");
+
+      showPopup("Compare Prices for " + item, comparisonText);
+    }
+
+    // Search
+    function updateRadiusLabel() {
+      var v = document.getElementById('radiusSlider').value;
+      document.getElementById('radiusLabel').textContent = v + ' miles';
+    }
+
+    function quickSearch(term) {
+      document.getElementById('searchInput').value = term;
+      performSearch();
+    }
+
+    function performSearch() {
+      var input = document.getElementById('searchInput');
+      var q = (input.value || '').replace(/^\s+|\s+$/g, '');
+      if (!q) {
+        showPopup('Search', 'Please enter something to search.');
+        return;
+      }
+
+      // Show fake results
+      var resultsCard = document.getElementById('searchResults');
+      var title = document.getElementById('searchResultsTitle');
+      var body = document.getElementById('searchResultsBody');
+      resultsCard.style.display = 'block';
+      title.textContent = 'Results for "' + q + '"';
+      body.innerHTML =
+        '<ul>' +
+        '<li>BestBuy • ' + q + ' – $199.99</li>' +
+        '<li>Amazon • ' + q + ' – $189.99</li>' +
+        '<li>Walmart • ' + q + ' – $205.99</li>' +
+        '</ul>';
+
+      // Add to recent list (top)
+      var list = document.getElementById('recentList');
+      var row = document.createElement('div');
+      row.className = 'muted';
+      row.style.marginBottom = '4px';
+      row.textContent = q;
+      if (list.firstChild) {
+        list.insertBefore(row, list.firstChild);
+      } else {
+        list.appendChild(row);
+      }
+
+      // Popup to show it's working
+      showPopup('Search', 'Showing results for "' + q + '".');
+    }
+
+    // Toggles
+    function toggleSwitch(el) {
+      el.classList.toggle('on');
+    }
+
+    // Profile (simple)
+    function saveProfile() {
+      showPopup('Profile', 'Profile saved (mock only).');
+    }
+
+    // Init
+    updateRadiusLabel();
+</script>
+</body>
+</html>
